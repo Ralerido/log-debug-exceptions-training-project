@@ -51,14 +51,10 @@ public class HomeController {
      * Returns {@code null} when no matching device is found.
      */
     public Device findDevice(String deviceId) throws DeviceNotFoundException {
-        for (int i = 0; i <= deviceCount; i++) {
-            try {
+        for (int i = 0; i < deviceCount; i++) {
                 if (devices[i] != null && devices[i].getDeviceId().equals(deviceId)) {
                     return devices[i];
                 }
-            } catch (ArrayIndexOutOfBoundsException e){
-                throw new DeviceNotFoundException(deviceId);
-            }
         }
         throw new DeviceNotFoundException(deviceId);
     }
@@ -78,23 +74,21 @@ public class HomeController {
     public void sendCommand(String fullCommand) throws HomeAutomationException {
         String deviceId = CommandParser.extractDeviceId(fullCommand);
         String command  = CommandParser.extractCommand(fullCommand);
+        logger.debug("Command received: deviceId={}, rawCommand='{}'", deviceId, fullCommand);
         try {
             Device device = findDevice(deviceId);
-
-            if (device == null) {
-                logger.warn("Device not found: {}", deviceId);
-                return;
-            }
 
             if (!device.isOnline()) {
                 logger.warn("WARNING: Device '{}' is offline — command skipped.", deviceId);
                 throw new DeviceOfflineException(deviceId);
             }
             device.executeCommand(command);
+            logger.info("Command succeeded: deviceId={}, command='{}'", deviceId, command);
         } catch (HomeAutomationException e){
-            throw new HomeAutomationException("Command '" + fullCommand + "' failed for device '" + deviceId + "'", e.getCause());
+            logger.error("Failed to execute command '{}' for device '{}'", fullCommand, deviceId, e);
+            throw new HomeAutomationException("Command '" + fullCommand + "' failed for device '" + deviceId + "'", e);
         } finally {
-            logger.info("Command processing ended for device: id={}", deviceId);
+            logger.warn("Command processing ended for device: id={}", deviceId);
         }
     }
 

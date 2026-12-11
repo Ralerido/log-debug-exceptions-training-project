@@ -1,5 +1,6 @@
 package com.bootcamp.smarthome.device;
 
+import com.bootcamp.smarthome.exception.HomeAutomationException;
 import com.bootcamp.smarthome.exception.InvalidValueException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +40,7 @@ public class SmartThermostat extends Device {
     }
 
     @Override
-    public void executeCommand(String command) throws InvalidValueException {
+    public void executeCommand(String command) throws HomeAutomationException {
         if (command.startsWith("SET_TEMP")) {
             String[] parts = command.split(" ");
             double temp = (parts.length > 1) ? Double.parseDouble(parts[1]) : 20.0;

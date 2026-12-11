@@ -32,15 +32,17 @@ public class SmartLock extends Device {
      */
     public void validatePin(String pin) throws InvalidCommandException {
         if (pin == null) {
-            String reason = ("INVALID INPUT: No PIN entered for " + getName() + ".");
-            throw new InvalidCommandException(getDeviceId(), reason, "PIN must not be blank");
+            String reason = "PIN must not be blank (no PIN provided)";
+            log.error("Failed unlock attempt on {} ({}): {}", getName(), getDeviceId(), reason);
+            throw new InvalidCommandException(getDeviceId(), "UNLOCK", reason);
         }
         if (pin.equals(storedPin)) {
             isLocked = false;
             log.info("{} unlocked successfully.", getName());
         } else {
-            String reason = ("SECURITY ALERT: Incorrect PIN entered for " + getName() + ".");
-            throw new InvalidCommandException(getDeviceId(), reason, "validate Pin against the stored PIN");
+            String reason = "Incorrect PIN";
+            log.error("SECURITY ALERT: Failed unlock attempt on {} ({}): {}", getName(), getDeviceId(), reason);
+            throw new InvalidCommandException(getDeviceId(), "UNLOCK", reason);
         }
     }
 
