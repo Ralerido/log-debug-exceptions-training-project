@@ -36,6 +36,10 @@ public class CommandParser {
      */
     public static String extractCommand(String fullCommand) {
         String[] parts = fullCommand.split(" ");
-        return parts[1];
+        StringBuilder sb = new StringBuilder();
+        for (int i = 1; i < parts.length; i++) {
+            sb.append(parts[i]).append(" ");
+        }
+        return sb.toString().trim();
     }
 }

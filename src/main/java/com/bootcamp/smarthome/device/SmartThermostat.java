@@ -1,5 +1,10 @@
 package com.bootcamp.smarthome.device;
 
+import com.bootcamp.smarthome.exception.HomeAutomationException;
+import com.bootcamp.smarthome.exception.InvalidValueException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * A programmable smart thermostat.
  *
@@ -8,6 +13,7 @@ package com.bootcamp.smarthome.device;
  */
 public class SmartThermostat extends Device {
 
+    private static final Logger log = LoggerFactory.getLogger(SmartThermostat.class);
     /** Current target temperature in Celsius. Valid range: 10.0–35.0 inclusive. */
     private double temperature;
 
@@ -25,17 +31,16 @@ public class SmartThermostat extends Device {
      *
      * Valid range: 10.0–35.0 inclusive.
      */
-    public void setTemperature(double temp) {
-        if (temp < 10.0 && temp > 35.0) {
-            System.out.println("Invalid temperature: " + temp + ". Must be between 10.0 and 35.0.");
-            return;
+    public void setTemperature(double temp) throws InvalidValueException {
+        if (temp < 10.0 || temp > 35.0) {
+            throw new InvalidValueException("temp", temp, "10.0 - 35.0");
         }
         this.temperature = temp;
-        System.out.println(getName() + " temperature set to " + temp + " °C");
+        log.info("{} temperature set to {} °C", getName(), temp);
     }
 
     @Override
-    public void executeCommand(String command) {
+    public void executeCommand(String command) throws HomeAutomationException {
         if (command.startsWith("SET_TEMP")) {
             String[] parts = command.split(" ");
             double temp = (parts.length > 1) ? Double.parseDouble(parts[1]) : 20.0;
@@ -45,7 +50,7 @@ public class SmartThermostat extends Device {
         } else if (command.equals("TURN_OFF")) {
             turnOff();
         } else {
-            System.out.println("Unknown command for SmartThermostat '" + getName() + "': " + command);
+            log.warn("Unknown command for SmartThermostat '{}': {}", getName(), command);
         }
     }
 

@@ -1,5 +1,10 @@
 package com.bootcamp.smarthome.device;
 
+import com.bootcamp.smarthome.exception.HomeAutomationException;
+import com.bootcamp.smarthome.exception.InvalidCommandException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * A PIN-protected smart door lock.
  *
@@ -8,6 +13,7 @@ package com.bootcamp.smarthome.device;
  */
 public class SmartLock extends Device {
 
+    private static final Logger log = LoggerFactory.getLogger(SmartLock.class);
     private boolean isLocked;
     private final String storedPin;
 
@@ -24,22 +30,29 @@ public class SmartLock extends Device {
     /**
      * Validates the supplied PIN against the stored PIN.
      */
-    public void validatePin(String pin) {
+    public void validatePin(String pin) throws InvalidCommandException {
+        if (pin == null) {
+            String reason = "PIN must not be blank (no PIN provided)";
+            log.error("Failed unlock attempt on {} ({}): {}", getName(), getDeviceId(), reason);
+            throw new InvalidCommandException(getDeviceId(), "UNLOCK", reason);
+        }
         if (pin.equals(storedPin)) {
             isLocked = false;
-            System.out.println(getName() + " unlocked successfully.");
+            log.info("{} unlocked successfully.", getName());
         } else {
-            System.out.println("SECURITY ALERT: Incorrect PIN entered for " + getName() + ".");
+            String reason = "Incorrect PIN";
+            log.error("SECURITY ALERT: Failed unlock attempt on {} ({}): {}", getName(), getDeviceId(), reason);
+            throw new InvalidCommandException(getDeviceId(), "UNLOCK", reason);
         }
     }
 
     public void lock() {
         isLocked = true;
-        System.out.println(getName() + " locked.");
+        log.info("{} locked.", getName());
     }
 
     @Override
-    public void executeCommand(String command) {
+    public void executeCommand (String command) throws HomeAutomationException {
         if (command.startsWith("UNLOCK")) {
             String[] parts = command.split(" ");
             String pin = (parts.length > 1) ? parts[1] : null;
@@ -51,7 +64,7 @@ public class SmartLock extends Device {
         } else if (command.equals("TURN_OFF")) {
             turnOff();
         } else {
-            System.out.println("Unknown command for SmartLock '" + getName() + "': " + command);
+            log.error("Unknown command for SmartLock '{}': {}", getName(), command);
         }
     }
 
